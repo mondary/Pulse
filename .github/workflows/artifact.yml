@@ -12,7 +12,7 @@ jobs:
   bundle:
     # macos-15 arm64 images carry Xcode 26 with the macOS 26 SDK, and their
     # runner pool is less contended than macos-26's.
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
