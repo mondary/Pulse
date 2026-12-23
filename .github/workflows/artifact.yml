@@ -1,0 +1,24 @@
+name: Fork bundle
+
+# Builds an installable Pulse.app from this fork's branch, for local use while
+# the fix is not in an upstream release. Not part of the upstream tree.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the app bundle
+        run: ./Scripts/bundle.sh --zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-app
+          path: build.noindex/Pulse-*.zip
+          if-no-files-found: error
