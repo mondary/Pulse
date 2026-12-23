@@ -1,7 +1,7 @@
 name: Fork bundle
 
-# Builds an installable Pulse.app from this fork's branch, for local use while
-# the fix is not in an upstream release. Not part of the upstream tree.
+# Builds and tests this fork's branch and uploads an installable Pulse.app,
+# for local use while the fix is not in an upstream release. Not upstream tree.
 on:
   workflow_dispatch:
 
@@ -11,8 +11,30 @@ permissions:
 jobs:
   bundle:
     runs-on: macos-26
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          swift --version
+          echo "macOS SDK: $(xcrun --sdk macosx --show-sdk-version)"
+
+      - name: Build (warnings fail)
+        run: |
+          set -o pipefail
+          swift build 2>&1 | tee build.log
+          if grep -q "warning:" build.log; then
+            echo "::error::The build produced warnings"
+            grep "warning:" build.log | head -40
+            exit 1
+          fi
+
+      - name: Localization keys
+        run: ./Scripts/check-localization.sh
+
+      - name: Tests
+        run: swift test
 
       - name: Assemble the app bundle
         run: ./Scripts/bundle.sh --zip
