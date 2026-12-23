@@ -1,0 +1,54 @@
+name: Fork bundle
+
+# Builds and tests this fork's branch and uploads an installable Pulse.app,
+# for local use while the fix is not in an upstream release. Not upstream tree.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    # macos-15 arm64 images carry Xcode 26 with the macOS 26 SDK, and their
+    # runner pool is less contended than macos-26's.
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select an Xcode with the macOS 26 SDK
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then echo "::error::No Xcode 26 on this image"; exit 1; fi
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          swift --version
+          echo "macOS SDK: $(xcrun --sdk macosx --show-sdk-version)"
+
+      - name: Build (warnings fail)
+        run: |
+          set -o pipefail
+          swift build 2>&1 | tee build.log
+          if grep -q "warning:" build.log; then
+            echo "::error::The build produced warnings"
+            grep "warning:" build.log | head -40
+            exit 1
+          fi
+
+      - name: Localization keys
+        run: ./Scripts/check-localization.sh
+
+      - name: Tests
+        run: swift test
+
+      - name: Assemble the app bundle
+        run: ./Scripts/bundle.sh --zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-app
+          path: build.noindex/Pulse-*.zip
+          if-no-files-found: error
