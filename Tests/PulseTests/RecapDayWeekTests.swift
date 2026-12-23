@@ -52,9 +52,12 @@ struct RecapDayWeekTests {
         #expect(spring.end == Self.at(2026, 3, 9, 0, in: calendar))
         let across = try #require(Recap.Period.week(year: 2026, month: 3, day: 5).bounds(calendar: calendar))
         #expect(across.end == Self.at(2026, 3, 12, 0, in: calendar))
-        #expect(across.end.timeIntervalSince(across.start) / 3600 == 7 * 24 - 1)
+        // Split for the Swift 6.2 type-checker on the fork build branch only.
+        let acrossHours = across.end.timeIntervalSince(across.start) / 3600
+        #expect(acrossHours == 7 * 24 - 1)
         let autumn = try #require(Recap.Period.week(year: 2026, month: 10, day: 26).bounds(calendar: calendar))
-        #expect(autumn.end.timeIntervalSince(autumn.start) / 3600 == 7 * 24 + 1)
+        let autumnHours = autumn.end.timeIntervalSince(autumn.start) / 3600
+        #expect(autumnHours == 7 * 24 + 1)
     }
 
     @Test("Where midnight does not exist the day starts at its first hour")
