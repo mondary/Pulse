@@ -421,8 +421,8 @@ struct XiaomiMiMoClient: Sendable {
 
         func headers(for url: URL, method: String = "GET", body: String = "") async throws -> [String: String] {
             let key = try await currentKey()
-            let offset = lock.withLock { offset }
-            let timestamp = String(Int((Date().timeIntervalSince1970 + offset).rounded(.down)))
+            let clockOffset: TimeInterval = lock.withLock { () -> TimeInterval in self.offset }
+            let timestamp = String(Int((Date().timeIntervalSince1970 + clockOffset).rounded(.down)))
             let canonical = XiaomiMiMoClient.signingString(
                 method: method, url: url, body: body, timestamp: timestamp)
             return [
@@ -439,11 +439,11 @@ struct XiaomiMiMoClient: Sendable {
             guard let raw, let value = Double(raw), value.isFinite, value > 0 else { return }
             let serverSeconds = (value > 1_000_000_000_000 ? value : value * 1000) / 1000
             let offset = serverSeconds - Date().timeIntervalSince1970
-            lock.withLock { self.offset = offset }
+            lock.withLock { () -> Void in self.offset = offset }
         }
 
         func invalidateKey() {
-            lock.withLock { key = nil }
+            lock.withLock { () -> Void in key = nil }
         }
 
         private func currentKey() async throws -> XiaomiMiMoSignKey {
@@ -469,13 +469,13 @@ struct XiaomiMiMoClient: Sendable {
                 do {
                     let loaded = try await task.value
                     note(serverTime: loaded.serverTime)
-                    return lock.withLock {
+                    return lock.withLock { () -> XiaomiMiMoSignKey in
                         if loading != nil { loading = nil }
                         key = loaded.key
                         return loaded.key
                     }
                 } catch {
-                    lock.withLock { loading = nil }
+                    lock.withLock { () -> Void in loading = nil }
                     throw error
                 }
             }
