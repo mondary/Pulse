@@ -23,7 +23,7 @@ It is eighteen characters, four past "GitHub Copilot", which is what the Setting
 
 Xiaomi is one storefront:
 
-- The official documentation at `mimo.xiaomi.com`, in **both** its English and its Chinese edition, points the Token Plan at the same console, now `mimo.mi.com/platform/`. There is no second console and no region selector. The old `platform.xiaomimimo.com` answers every path with a 302 to `mimo.mi.com/platform/…` and names the same cookie three parts (`mimo-mi-st_ph` / `mimo-mi-st_serviceToken` / `mimo-mi-st_slh` where `api-platform_*` and `userId` were).
+- The official documentation at `mimo.xiaomi.com`, in **both** its English and its Chinese edition, points the Token Plan at the same console, now `mimo.mi.com/platform/`. There is no second console and no region selector. The old `platform.xiaomimimo.com` answers every path with a 302 to `mimo.mi.com/platform/…`, and the new console renamed its session cookies (`mimo-mi-st_ph` / `mimo-mi-st_serviceToken` / `mimo-mi-st_slh` in place of `api-platform_*` and `userId`).
 - No sibling console host resolves — `platform-sgp.xiaomimimo.com` and a bare `xiaomimimo.com` do not connect at all.
 - CodexBar's own provider carries one host and no region handling.
 
