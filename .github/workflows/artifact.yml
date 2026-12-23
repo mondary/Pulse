@@ -10,18 +10,15 @@ permissions:
 
 jobs:
   bundle:
-    # macos-15 arm64 images carry Xcode 26 with the macOS 26 SDK, and their
-    # runner pool is less contended than macos-26's.
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select an Xcode with the macOS 26 SDK
+      - name: Select the newest Xcode
         run: |
           ls -d /Applications/Xcode*.app || true
-          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$XCODE" ]; then echo "::error::No Xcode 26 on this image"; exit 1; fi
+          XCODE=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
           echo "Using $XCODE"
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
